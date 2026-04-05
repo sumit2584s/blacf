@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Orders | Sumit Life</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body { background: #f3f4f6; }
+        .orders-container { max-width: 1000px; margin: 40px auto; padding: 0 20px; }
+        .order-card { background: white; border-radius: 8px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .order-header { display: flex; justify-content: space-between; border-bottom: 1px solid #ddd; padding-bottom: 15px; margin-bottom: 15px; font-size: 14px; color: #555; }
+        .order-status { font-weight: bold; color: var(--success); font-size: 16px; margin-bottom: 15px; text-transform: uppercase;}
+        .order-status.Pending { color: var(--primary-color); }
+        .order-items { display: flex; flex-direction: column; gap: 15px; }
+        .order-item { display: flex; gap: 15px; align-items: center; }
+        .order-item img { width: 60px; height: 60px; object-fit: contain; border-radius: 4px; border: 1px solid #eee; padding: 2px;}
+        .empty-orders { text-align: center; padding: 50px; background: white; border-radius: 8px; }
+        @media (max-width: 600px) {
+            .order-header { flex-direction: column; gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="index.html" class="logo">Sumit <span>Life</span></a>
+        <div class="header-links">
+            <a href="index.html" class="nav-link" style="font-weight: bold; font-size: 14px;">Back to Store</a>
+        </div>
+    </header>
+
+    <div class="orders-container">
+        <h2 style="margin-bottom: 20px;">Your Orders</h2>
+        <div id="ordersList">
+            <p>Loading orders...</p>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        const currentToken = localStorage.getItem('sumit_token') || null;
+
+        if(!currentToken) {
+            window.location.href = 'index.html';
+        }
+
+        async function fetchOrders() {
+            try {
+                const res = await fetch(`${API_URL}/orders`, {
+                    headers: { 'Authorization': `Bearer ${currentToken}` }
+                });
+                if(res.ok) {
+                    const orders = await res.json();
+                    renderOrders(orders);
+                } else {
+                    document.getElementById('ordersList').innerHTML = '<p>Error fetching orders.</p>';
+                }
+            } catch(err) {
+                console.error(err);
+                document.getElementById('ordersList').innerHTML = '<p>Cannot connect to server.</p>';
+            }
+        }
+
+        function renderOrders(orders) {
+            const list = document.getElementById('ordersList');
+            if(orders.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-orders">
+                        <h3>No orders found.</h3>
+                        <p style="margin-top: 10px;"><a href="index.html" style="color: var(--primary-color); text-decoration: none; font-weight: bold;">Start Shopping</a></p>
+                    </div>`;
+                return;
+            }
+
+            list.innerHTML = '';
+            orders.forEach(order => {
+                // Handle different date formats or missing dates
+                let dateStr = "N/A";
+                if(order.created_at) {
+                    const d = new Date(order.created_at);
+                    if(!isNaN(d)) {
+                         dateStr = d.toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' });
+                    }
+                }
+
+                const card = document.createElement('div');
+                card.className = 'order-card';
+                
+                let itemsHtml = order.items.map(item => `
+                    <div class="order-item">
+                        <img src="${item.image || 'https://via.placeholder.com/80'}" alt="${item.name}">
+                        <div>
+                            <div style="font-weight: 500; font-size: 15px;">${item.name}</div>
+                            <div style="color: #555; font-size: 13px; margin-top: 5px;">Qty: ${item.quantity}  |  ₹${item.price.toFixed(2)} each</div>
+                        </div>
+                    </div>
+                `).join('');
+
+                card.innerHTML = `
+                    <div class="order-header">
+                        <div>
+                            <span style="display:block; font-weight:bold; color:black; font-size: 12px; margin-bottom: 2px;">ORDER PLACED</span>
+                            <span>${dateStr}</span>
+                        </div>
+                        <div>
+                            <span style="display:block; font-weight:bold; color:black; font-size: 12px; margin-bottom: 2px;">TOTAL</span>
+                            <span>₹${order.total_amount ? order.total_amount.toFixed(2) : "0.00"}</span>
+                        </div>
+                        <div>
+                            <span style="display:block; font-weight:bold; color:black; font-size: 12px; margin-bottom: 2px;">ORDER #</span>
+                            <span>${order._id}</span>
+                        </div>
+                    </div>
+                    <div class="order-status ${order.status || 'Pending'}">${order.status || 'Pending'}</div>
+                    <div class="order-items">
+                        ${itemsHtml}
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        fetchOrders();
+    </script>
+</body>
+</html>

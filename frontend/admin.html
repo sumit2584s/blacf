@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Sumit Life</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body { background: #f3f4f6; }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="index.html" class="logo">Sumit <span>Life</span> Admin</a>
+        <div class="header-links">
+            <a href="index.html" class="nav-link">Storefront</a>
+        </div>
+    </header>
+
+    <div class="admin-container">
+        <div class="admin-sidebar">
+            <h3 style="margin-bottom: 20px;">Menu</h3>
+            <ul style="list-style: none;">
+                <li style="margin-bottom: 10px;"><a href="#" style="text-decoration: none; color: var(--primary-color); font-weight: bold;">Products</a></li>
+            </ul>
+        </div>
+        
+        <div class="admin-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2>Manage Products</h2>
+                <button class="add-to-cart-btn" style="width: auto; padding: 10px 20px;" id="showAddFormBtn">+ Add Product</button>
+            </div>
+
+            <div id="productFormContainer" style="display: none; background: #fafafa; padding: 20px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #ddd;">
+                <h3 id="formTitle">Add Product</h3>
+                <form id="productForm" style="margin-top: 15px;">
+                    <input type="hidden" id="editProductId">
+                    <div class="admin-form-group">
+                        <label>Name</label>
+                        <input type="text" id="pName" required>
+                    </div>
+                    <div class="admin-form-group">
+                        <label>Description</label>
+                        <textarea id="pDesc" rows="3"></textarea>
+                    </div>
+                    <div class="admin-form-group">
+                        <label>Price (₹)</label>
+                        <input type="number" id="pPrice" step="0.01" required>
+                    </div>
+                    <div class="admin-form-group">
+                        <label>Image URL</label>
+                        <input type="url" id="pImage" placeholder="https://...">
+                    </div>
+                    <div class="admin-form-group" style="display: flex; gap: 20px;">
+                        <div>
+                            <label>Rating (e.g., 4.5)</label>
+                            <input type="number" id="pRating" step="0.1" min="0" max="5" value="4.5">
+                        </div>
+                        <div>
+                            <label>Discount Badge Text</label>
+                            <input type="text" id="pDiscount" placeholder="e.g. 20% OFF">
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <input type="checkbox" id="pFreeGift">
+                            <label style="margin: 0;">Free Gift</label>
+                        </div>
+                    </div>
+                    <button type="submit" class="submit-btn" style="width: auto; padding: 10px 20px;">Save Product</button>
+                    <button type="button" class="submit-btn" style="width: auto; padding: 10px 20px; background: #ccc; color: black;" id="cancelBtn">Cancel</button>
+                </form>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Image</th>
+                        <th>Name</th>
+                        <th>Price</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="adminProductsTable">
+                    <!-- Loaded dynamically -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <script src="js/admin.js"></script>
+</body>
+</html>
